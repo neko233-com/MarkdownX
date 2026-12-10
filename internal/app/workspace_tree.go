@@ -381,6 +381,9 @@ func (a *App) treeMenu(menu *ui.Menu, node *workspaceNode) {
 		menu.Separator()
 	}
 	a.treeFileMenu(menu, node)
+	if !node.isDir() && menu.Item("在此文件夹中搜索…").Chosen() {
+		a.openGlobalSearchIn(filepath.Dir(node.path))
+	}
 	menu.Separator()
 	a.workspacePathMenu(menu, node.path)
 	if node.isDir() {
@@ -393,6 +396,9 @@ func (a *App) treeMenu(menu *ui.Menu, node *workspaceNode) {
 			a.refreshFiles()
 		}
 		a.workspacePinMenu(menu, node.path)
+		if menu.Item("在此文件夹搜索…").Chosen() {
+			a.openGlobalSearchIn(node.path)
+		}
 		if sameWorkspacePath(node.path, a.root) {
 			if menu.Item("搜索工作区…").Shortcut(ui.Cmd|ui.Shift, ui.KeyF).Chosen() {
 				a.showWorkspaceSearch()

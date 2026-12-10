@@ -63,6 +63,7 @@ func (a *App) View(c *ui.Context) {
 	a.showPDFDialog(c)
 	a.quickOpenDialog(c)
 	a.commandPaletteDialog(c)
+	a.globalSearchDialog(c)
 	a.workspaceDialog(c)
 	a.workspaceFilterDialog(c)
 	if s := a.templateSession; s != nil && (s.outsideClick || s.source == nil && s.generation != a.core.Generation) {
@@ -132,6 +133,15 @@ func (a *App) documentStatus(c *ui.Context) {
 			source.Children(func() { ui.Text(c, label).FontSize(12).TextColor(t.TextMuted) })
 			if source.Clicked() {
 				a.toggleSource()
+			}
+			search := ui.ButtonBase(c.Key("global-search")).Height(24).Padding(0, 8).Radius(t.Radius).
+				Label("全局搜索").Tooltip("全局搜索（Ctrl/Cmd+K）")
+			if search.Hovered() {
+				search.Background(t.Selection)
+			}
+			search.Children(func() { ui.Text(c, "⌕ 搜索").FontSize(12).TextColor(t.TextMuted) })
+			if search.Clicked() {
+				a.openGlobalSearch()
 			}
 		}
 		if a.dirty {

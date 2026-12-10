@@ -135,6 +135,17 @@ func TestSnapshots(t *testing.T) {
 		}},
 		{"22-document-table", 1120, documentLayout},
 		{"23-narrow-dark-table", 760, documentLayout},
+		{"24-global-search", 1120, func(a *App) {
+			nestedTree(a)
+			a.openGlobalSearch()
+			a.global.query = "行程"
+		}},
+		{"25-global-search-files", 900, func(a *App) {
+			nestedTree(a)
+			a.openGlobalSearch()
+			a.global.query = "备忘"
+			a.global.mode = globalSearchFiles
+		}},
 	}
 	for _, s := range shots {
 		a := mk()

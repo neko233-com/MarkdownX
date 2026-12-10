@@ -130,7 +130,7 @@ func TestEditExistingLinkAndPasteURLInTheSource(t *testing.T) {
 	a.focusAt(editor.Caret(editor.Pos{Block: b.ID, Offset: len("前缀 阅")}))
 	tr := ui.NewTester(a.View, 940, 650)
 	tr.Frame()
-	tr.Key(ui.Cmd, ui.KeyK)
+	tr.Key(ui.Alt, ui.KeyK)
 	tr.Key(ui.Cmd|ui.Shift, ui.KeyC)
 	if got := tr.Clipboard(); got != "draft (1).md" {
 		t.Fatalf("edited URL selection = %q", got)
@@ -154,7 +154,7 @@ func TestSourceModeKeepsCaretInTheSecondIdenticalLink(t *testing.T) {
 	a.focusAt(editor.Caret(editor.Pos{Block: b.ID, Offset: len("说明 和 说")}))
 	tr := ui.NewTester(a.View, 940, 650)
 	tr.Frame()
-	tr.Key(ui.Cmd, ui.KeyK)
+	tr.Key(ui.Alt, ui.KeyK)
 	tr.Key(ui.Cmd, ui.KeySlash)
 	if a.source == nil || a.source.edit.Selection().Head != strings.LastIndex(markup, "readme.md")+len("readme.md") {
 		t.Fatal("toggling to source while editing the second link did not keep the caret there")

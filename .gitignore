@@ -18,6 +18,7 @@ mygo-update.key
 .dsh-*
 server/data/
 .codegraph233/
+.workbuddy/
 __pycache__/
 *.pyc
 

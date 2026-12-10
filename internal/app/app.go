@@ -147,6 +147,7 @@ type App struct {
 	outline                    documentOutline
 	zenMode                    bool
 	palette                    commandPalette
+	global                     globalSearchState
 	templateLibraryOpen        bool
 	focusMode                  bool
 	typeMode                   bool

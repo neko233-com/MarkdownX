@@ -2,7 +2,9 @@ package app
 
 import (
 	"os"
+	"runtime"
 	"slices"
+	"strings"
 
 	"github.com/egoist/mygo"
 	"github.com/egoist/mygo/ui"
@@ -85,6 +87,7 @@ func (d *desktopWindows) showWindow(a *App, point *mygo.Point) {
 func (d *desktopWindows) remove(a *App) {
 	a.stopWorkspaceWatch()
 	a.treeSearch.stop()
+	a.global.stop()
 	for tab := range a.openDocuments {
 		if tab != a.documentTab {
 			d.rememberClosed(tab.path)
@@ -211,42 +214,95 @@ func (a *App) nextWindow() {
 	}
 }
 
-func (d *desktopWindows) menu() *mygo.Menu {
-	items := []*mygo.MenuItem{
-		{Label: "MarkdownX", Submenu: []*mygo.MenuItem{{Role: mygo.RoleAbout}, mygo.Separator(), {Role: mygo.RoleQuit}}},
+// menuItem builds a native menu item for a command, routing the click to the
+// window that owns the focused document.
+func (d *desktopWindows) menuItem(cmd command) *mygo.MenuItem {
+	return &mygo.MenuItem{
+		Label: cmd.label, Accelerator: cmd.accelerator,
+		Click: func(_ *mygo.MenuItem, w *mygo.Window) {
+			a := d.state(w)
+			if a == nil {
+				if cmd.label == "新建" || cmd.label == "新建窗口" || cmd.label == "新建标签页" {
+					d.open("", false)
+				}
+				return
+			}
+			if a.accepts(cmd) {
+				a.documentTab.claimSelection()
+				cmd.run(a)
+				a.services.Invalidate()
+			}
+		},
 	}
-	for _, label := range []string{"文件", "编辑", "段落", "格式", "视图"} {
+}
+
+func (d *desktopWindows) menu() *mygo.Menu {
+	appItems := []*mygo.MenuItem{
+		{Label: "关于 MarkdownX", Role: mygo.RoleAbout},
+		mygo.Separator(),
+		{Label: "偏好设置…", Accelerator: resolveAccelerator("CmdOrCtrl+,", runtime.GOOS == "darwin"), Click: func(_ *mygo.MenuItem, w *mygo.Window) {
+			if a := d.state(w); a != nil {
+				a.prefsOpen = true
+				a.services.Invalidate()
+			}
+		}},
+		{Label: "全局搜索…", Accelerator: resolveAccelerator("CmdOrCtrl+K", runtime.GOOS == "darwin"), Click: func(_ *mygo.MenuItem, w *mygo.Window) {
+			if a := d.state(w); a != nil {
+				a.openGlobalSearch()
+			}
+		}},
+		{Label: "命令面板…", Accelerator: resolveAccelerator("CmdOrCtrl+Shift+P", runtime.GOOS == "darwin"), Click: func(_ *mygo.MenuItem, w *mygo.Window) {
+			if a := d.state(w); a != nil {
+				a.openCommandPalette()
+			}
+		}},
+		mygo.Separator(),
+		{Role: mygo.RoleServices},
+		mygo.Separator(),
+		{Role: mygo.RoleHide}, {Role: mygo.RoleHideOthers}, {Role: mygo.RoleUnhide},
+		mygo.Separator(),
+		{Role: mygo.RoleQuit},
+	}
+	items := []*mygo.MenuItem{{Label: "MarkdownX", Submenu: appItems}}
+	for _, label := range nativeMenuLabels {
 		var entries []*mygo.MenuItem
 		if label == "编辑" {
 			entries = []*mygo.MenuItem{
+				{Role: mygo.RoleUndo}, {Role: mygo.RoleRedo}, mygo.Separator(),
 				{Role: mygo.RoleCut}, {Role: mygo.RoleCopy}, {Role: mygo.RolePaste}, {Role: mygo.RoleSelectAll},
 				mygo.Separator(),
 			}
 		}
-		for _, cmd := range commands {
-			if cmd.menu != label {
-				continue
+		for i, section := range menuSections[label] {
+			if i > 0 || len(entries) > 0 {
+				entries = append(entries, mygo.Separator())
 			}
-			entries = append(entries, &mygo.MenuItem{
-				Label: cmd.label, Accelerator: cmd.accelerator,
-				Click: func(_ *mygo.MenuItem, w *mygo.Window) {
-					a := d.state(w)
-					if a == nil {
-						if cmd.label == "新建" || cmd.label == "新建窗口" || cmd.label == "新建标签页" {
-							d.open("", false)
-						}
-						return
-					}
-					if a.accepts(cmd) {
-						a.documentTab.claimSelection()
-						cmd.run(a)
-						a.services.Invalidate()
-					}
-				},
-			})
+			for _, cmd := range sectionCommands(label, section) {
+				entries = append(entries, d.menuItem(cmd))
+			}
+		}
+		// Commands added in the future but not yet placed in a section stay visible.
+		placed := make(map[string]bool)
+		for _, section := range menuSections[label] {
+			for _, cmd := range sectionCommands(label, section) {
+				placed[cmd.label] = true
+			}
+		}
+		for _, cmd := range commands {
+			if cmd.menu == label && !placed[cmd.label] {
+				entries = append(entries, d.menuItem(cmd))
+			}
 		}
 		items = append(items, &mygo.MenuItem{Label: label, Submenu: entries})
 	}
 	items = append(items, &mygo.MenuItem{Role: mygo.RoleWindowMenu})
 	return mygo.NewMenu(items)
+}
+
+// resolveAccelerator renders a platform accelerator string for display.
+func resolveAccelerator(accelerator string, darwin bool) string {
+	if darwin {
+		return strings.ReplaceAll(accelerator, "CmdOrCtrl", "Cmd")
+	}
+	return strings.ReplaceAll(accelerator, "CmdOrCtrl", "Ctrl")
 }

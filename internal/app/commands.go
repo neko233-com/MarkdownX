@@ -146,7 +146,7 @@ func commandsFor(platform string) []command {
 	add(format, "下划线", "CmdOrCtrl+U", bodyCommand, (*App).underline)
 	add(format, "行内代码", "CmdOrCtrl+Shift+`", bodyCommand, (*App).inlineCode)
 	add(format, "删除线", "Alt+Shift+5", bodyCommand, (*App).strike)
-	add(format, "链接…", "Ctrl+K", bodyCommand, (*App).openLink)
+	add(format, "链接…", platformKey("Alt+K", "Cmd+Option+K"), bodyCommand, (*App).openLink)
 	add(format, "图片…", "CmdOrCtrl+Shift+I", bodyCommand, (*App).insertImage)
 	add(format, "清除行内格式", "CmdOrCtrl+\\", bodyCommand, (*App).clearFormatting)
 
@@ -159,6 +159,7 @@ func commandsFor(platform string) []command {
 	add(view, "仅预览", "CmdOrCtrl+Alt+3", windowCommand, func(a *App) { a.setMode(ModePreview) })
 	add(view, "切换侧栏", "CmdOrCtrl+Shift+L", windowCommand, (*App).toggleSidebar)
 	add(view, "搜索工作区…", "CmdOrCtrl+Shift+F", windowCommand, (*App).showWorkspaceSearch)
+	add(view, "全局搜索…", "CmdOrCtrl+K", windowCommand, (*App).openGlobalSearch)
 	add(view, "大纲", platformKey("Ctrl+Shift+1", "Cmd+Ctrl+1"), windowCommand, (*App).showDocumentOutline)
 	add(view, "文件树", platformKey("Ctrl+Shift+3", "Cmd+Ctrl+3"), windowCommand, (*App).showWorkspaceTree)
 	add(view, "切换 Markdown 源码", "CmdOrCtrl+/", windowCommand, (*App).toggleSource)
@@ -222,7 +223,7 @@ func resolveCommandKey(accelerator string, primary ui.Modifiers) (ui.Key, ui.Mod
 }
 
 func (a *App) commandDialogOpen() bool {
-	return a.quickOpen || a.palette.open || a.templateLibraryOpen || a.encOpen || a.tmplOpen ||
+	return a.quickOpen || a.palette.open || a.global.open || a.templateLibraryOpen || a.encOpen || a.tmplOpen ||
 		a.prefsOpen || a.pdfDialog.open || a.tableSize.open || a.equation.open || a.treeEdit.open || a.treeFilterEdit.open
 }
 

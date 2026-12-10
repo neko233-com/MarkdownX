@@ -33,7 +33,7 @@ func TestReferenceLinkOpensSourceAndFollowsEditedDefinition(t *testing.T) {
 	if a.inlineEdit == nil || !strings.Contains(a.bufs[b.ID].visible, "[入口][route]") {
 		t.Fatal("click did not open the source of the reference")
 	}
-	tr.Key(ui.Ctrl, ui.KeyK)
+	tr.Key(ui.Alt, ui.KeyK)
 	if a.focus != definition.ID {
 		t.Fatal("Ctrl/Cmd+K did not open the shared definition")
 	}

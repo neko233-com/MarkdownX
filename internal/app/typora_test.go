@@ -286,7 +286,7 @@ func TestInsertLinkMarksTheSelection(t *testing.T) {
 	a.focusAt(editor.Selection{Anchor: editor.Pos{Block: b.ID}, Head: editor.Pos{Block: b.ID, Offset: len("示例文字")}})
 	tr := ui.NewTester(a.View, 900, 640)
 	tr.Frame()
-	tr.Key(ui.Cmd, ui.KeyK)
+	tr.Key(ui.Alt, ui.KeyK)
 	if p := a.bufs[b.ID]; a.inlineEdit == nil || p.visible != "[示例文字]()" || a.dirty {
 		t.Fatal("link template did not open in place")
 	}

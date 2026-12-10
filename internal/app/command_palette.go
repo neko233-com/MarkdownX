@@ -16,16 +16,17 @@ func (a *App) openCommandPalette() {
 	a.palette = commandPalette{open: true, focus: true}
 }
 
-func (a *App) paletteCommands(query string) []command {
-	var matches []command
+func (a *App) paletteCommands(query string) []paletteEntry {
+	var matches []paletteEntry
 	words := strings.Fields(strings.ToLower(query))
-	for _, cmd := range commands {
-		if cmd.menu == "" || cmd.label == "命令面板…" || !a.commandAvailable(cmd) {
+	for _, entry := range groupedCommands() {
+		cmd := entry.cmd
+		if cmd.label == "命令面板…" || !a.commandAvailable(cmd) {
 			continue
 		}
-		search := strings.ToLower(cmd.menu + " " + cmd.label + " " + cmd.shortcutLabel())
+		search := strings.ToLower(cmd.menu + " " + cmd.label + " " + cmd.shortcutLabel() + " " + entry.section)
 		if match, _ := matchQuickText(search, words); match {
-			matches = append(matches, cmd)
+			matches = append(matches, entry)
 		}
 	}
 	return matches
@@ -67,7 +68,7 @@ func (a *App) commandPaletteDialog(c *ui.Context) {
 				case ui.KeyEnter:
 					if len(hits) > 0 {
 						p.open = false
-						hits[p.selected].run(a)
+						hits[p.selected].cmd.run(a)
 					}
 				default:
 					return false
@@ -79,7 +80,16 @@ func (a *App) commandPaletteDialog(c *ui.Context) {
 					if len(hits) == 0 {
 						ui.Text(c, "没有匹配的命令").TextColor(t.TextMuted)
 					}
-					for i, cmd := range hits {
+					lastSection := ""
+					for i, entry := range hits {
+						cmd := entry.cmd
+						if entry.section != lastSection {
+							lastSection = entry.section
+							if i > 0 {
+								ui.Box(c).Height(6)
+							}
+							ui.Text(c, entry.section).FontSize(11).TextColor(t.TextMuted).Shrink(0)
+						}
 						row := ui.ButtonBase(c.Key([2]string{cmd.menu, cmd.label})).Height(31).
 							Padding(0, 8).FillWidth().Label(cmd.label)
 						if p.selected == i {
