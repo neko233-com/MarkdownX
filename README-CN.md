@@ -26,7 +26,7 @@ Gatekeeper 可能要求确认。命令行工具（`markdownx-server`、`mdx-conv
 - **原生富文本编辑**。单栏正文即时显示粗体、斜体、链接和行内代码。用 `Shift+Enter`
   插入硬换行，键入表头后回车建表，`Tab` 切换单元格。可拖选或按住 `Shift` 跨段选中正文。
 - **原位编辑 Markdown**。光标进入行内格式时展开原有标记。点击图片或行内公式编辑源码。
-  用 `Cmd/Ctrl+K` 插入或编辑链接，按住 `Cmd/Ctrl` 点击链接跳转。
+  用 `Alt+K`（macOS 为 `Cmd+Option+K`）插入或编辑链接，按住 `Cmd/Ctrl` 点击链接跳转。
 - **目录与脚注**。输入 `[toc]` 后回车生成可点击目录。脚注 `[^标识]` 支持悬停查看，
   `Cmd/Ctrl+点击` 跳转到定义，点击 `↩` 返回引用。参考式链接 `[文字][标识]` 和 `[标识][]` 使用文档内的定义。
 - **富文本剪贴板**。跨段复制同时提供 HTML、RTF 和纯文本。从 MarkdownX 复制后粘贴可保留
@@ -47,6 +47,10 @@ Gatekeeper 可能要求确认。命令行工具（`markdownx-server`、`mdx-conv
   PDF 支持纸张、方向、页边距、页眉页脚和分页，保留可复制的正文及目录链接。打印预览保存并打开 PDF。
 - **书籍**：打开中英双语、多章节的 `.mdxb`，章节是 DocxXML 或 Markdown，媒体
   内嵌在文件里；也可以导出。
+- **全局搜索与命令面板**。`Cmd/Ctrl+K` 在同一个面板中搜索菜单命令、文件名和正文，
+  可按「全部／文件／正文／命令」切换，用键盘选择并直接打开结果；目录树右键的「在此文件夹搜索」
+  可把范围限定到某个文件夹。`Cmd/Ctrl+Shift+P` 打开命令面板，命令按菜单分组并显示快捷键。
+  底栏保留全局搜索的常驻地。
 - **文件目录树**。侧栏按文件夹层级显示工作区，支持方向键导航、回车打开和定位当前文件。
   大目录仅构建视口附近的条目，排序和刷新会保留选中路径。
   在工作区内从外部重命名或移动同一条目时，目录树会跟随新路径，保留展开状态、选中项和正在编辑的 Markdown 内容。
@@ -62,7 +66,7 @@ Gatekeeper 可能要求确认。命令行工具（`markdownx-server`、`mdx-conv
   从目录树、其它 MarkdownX 窗口或系统文件管理器拖入正文时，支持的图片引用原文件，其它条目生成链接。无标题文档和跨盘条目使用本机文件链接。源码模式会在指针落点显示插入光标，代码或公式源码会插入原始路径。
   点根目录名称可切换工作区、刷新、排序、筛选，或在文件管理器、终端和 Visual Studio Code 中打开文件夹。滚动后菜单仍在侧栏顶端。底部的加号用于新建文件或文件夹。跨目录移动 Markdown 时会同步调整相对图片引用。
   向 MarkdownX 传入目录路径即可打开文件树。偏好设置可选择启动时恢复文件夹、同时恢复文档，或用指定的默认文件夹新建文档。
-  悬停可预览 Markdown 摘录或常见位图。文件夹可以固定并从「快速打开」切换。按 `Ctrl/Cmd+K` 可在目录树中显示搜索结果，保留当前文档。
+  悬停可预览 Markdown 摘录或常见位图。文件夹可以固定并从「快速打开」切换。按 `Ctrl/Cmd+K` 打开当前结果的操作菜单，例如只在目录树中显示而不打开文档。
   工作区搜索按目录分组，点击结果定位到对应文档和匹配行。
 - **密码保存**。通过「文件 → 密码保存」用 scrypt + secretbox 加密当前页，
   独立工具 `mdx-enc` 读写同一格式。
@@ -78,7 +82,9 @@ Gatekeeper 可能要求确认。命令行工具（`markdownx-server`、`mdx-conv
 | `Ctrl+P` / `Cmd+Shift+O` | 快速打开（Windows / macOS） |
 | `Ctrl+Shift+1` / `Cmd+Ctrl+1` | 显示并聚焦文档大纲（Windows / macOS） |
 | `Ctrl+Shift+3` / `Cmd+Ctrl+3` | 显示并聚焦文件目录树（Windows / macOS） |
-| `Ctrl/Cmd+Shift+F` | 搜索工作区文件名或正文 |
+| `Cmd/Ctrl+Shift+F` | 搜索工作区文件名或正文 |
+| `Cmd/Ctrl+K` | 全局搜索（命令、文件名、正文） |
+| `Cmd/Ctrl+Shift+P` | 命令面板 |
 | `Cmd/Ctrl+Shift+L` | 显示或隐藏侧栏 |
 | `F2` | 重命名文件树中获得焦点的条目 |
 | `Delete` / `Cmd+Backspace` | 移到回收站或废纸篓前确认（Windows / macOS） |
@@ -92,10 +98,10 @@ Gatekeeper 可能要求确认。命令行工具（`markdownx-server`、`mdx-conv
 | Cmd+反引号 | 切换窗口（macOS） |
 | `Cmd/Ctrl+S` | 保存 |
 | `Cmd/Ctrl+Shift+S` | 另存为 Markdown |
-| `Cmd/Ctrl+Shift+E` | 导出 HTML |
+| `Cmd/Ctrl+Shift+E` | 沿用上次的导出格式 |
 | `Cmd+P` | 打印预览（macOS） |
 | `Cmd/Ctrl+B` / `I` | 粗体 / 斜体 |
-| `Cmd/Ctrl+K` | 插入链接或编辑链接地址 |
+| `Alt+K` / `Cmd+Option+K` | 插入链接或编辑链接地址（Windows / macOS） |
 | `Cmd/Ctrl+F` / `H` | 查找 / 替换 |
 | `Cmd/Ctrl+A` | 选中整篇正文，或选中光标所在的代码围栏 |
 | `Shift+方向键` | 扩展正文选区 |

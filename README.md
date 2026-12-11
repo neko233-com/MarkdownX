@@ -32,8 +32,8 @@ sidebar or switch to Markdown source.
   header creates a table, and Tab moves through its cells. Drag or hold Shift to select
   across paragraphs.
 - **Edit Markdown in place.** Move the caret into formatted text to see its Markdown.
-  Click an image or inline equation to edit its source. Press `Cmd/Ctrl+K` to insert or
-  edit a link, or hold `Cmd/Ctrl` while clicking to follow it.
+  Click an image or inline equation to edit its source. Press `Alt+K` (`Cmd+Option+K` on
+  macOS) to insert or edit a link, or hold `Cmd/Ctrl` while clicking to follow it.
 - **Contents and footnotes.** Type `[toc]` and press Enter to insert a live table of contents.
   Hover over a footnote to read it, `Cmd/Ctrl`-click to jump to its definition, and click `↩` to return.
   Reference links in the forms `[text][label]` and `[label][]` resolve against document definitions.
@@ -60,6 +60,12 @@ sidebar or switch to Markdown source.
   selectable text and heading links. Print Preview saves and opens the PDF in the system viewer.
 - **Books.** Open a `.mdxb` book — the bilingual, multi-chapter format whose chapters are
   DocxXML or Markdown and whose media travel inside the file — and export one back.
+- **Global search and command palette.** `Cmd/Ctrl+K` searches menu commands, file
+  names and document contents in one panel, with an All / Files / Content / Commands
+  switch and keyboard selection. Results open in place, and a folder's context menu can
+  limit the search to that folder. `Cmd/Ctrl+Shift+P` opens the command palette, which
+  lists the same commands grouped by menu. The footer keeps a permanent global search
+  entry.
 - **File tree.** The workspace sidebar shows folders and files in a single tree.
   It renders the visible rows while preserving keyboard navigation and selection across sorting and refreshes.
   When the same file or folder is renamed or moved within the workspace, the tree follows it without losing expansion, selection, or edits to the active Markdown document.
@@ -76,7 +82,7 @@ sidebar or switch to Markdown source.
   Click the workspace name to sort, filter, or open the folder in the file manager, a terminal, or Visual Studio Code. This menu stays at the top as the tree scrolls. The footer's plus button creates files and folders.
   Pass a directory to MarkdownX to open its tree. Preferences can restore the last folder with or without its document, or open a new document with an optional default folder.
   Moving a Markdown file between folders updates its relative Markdown image destinations.
-  Hover over a document or raster image for a preview. Pin frequently used folders and switch to them from Quick Open. Press `Ctrl/Cmd+K` in Quick Open to reveal a result in the tree without opening it.
+  Hover over a document or raster image for a preview. Pin frequently used folders and switch to them from Quick Open. Press `Ctrl/Cmd+K` in Quick Open to open the action menu for the selected result, for example to reveal it in the tree without opening it.
   Workspace search groups filename and content matches by folder and jumps to the selected match.
 - **Password save.** File → Password save encrypts a page with scrypt + secretbox; the
   standalone `mdx-enc` tool reads the same format.
@@ -93,7 +99,9 @@ sidebar or switch to Markdown source.
 | `Ctrl+P` / `Cmd+Shift+O` | Quick open on Windows / macOS |
 | `Ctrl+Shift+1` / `Cmd+Ctrl+1` | Show and focus the document outline on Windows / macOS |
 | `Ctrl+Shift+3` / `Cmd+Ctrl+3` | Show and focus the file tree on Windows / macOS |
-| `Ctrl/Cmd+Shift+F` | Search workspace filenames or document contents |
+| `Cmd/Ctrl+Shift+F` | Search workspace filenames or document contents |
+| `Cmd/Ctrl+K` | Global search over commands, file names and contents |
+| `Cmd/Ctrl+Shift+P` | Command palette |
 | `Cmd/Ctrl+Shift+L` | Show or hide the sidebar |
 | `F2` | Rename the focused tree item |
 | `Delete` / `Cmd+Backspace` | Confirm moving the tree item to the Recycle Bin or Trash on Windows / macOS |
@@ -107,10 +115,10 @@ sidebar or switch to Markdown source.
 | Cmd + backtick | Switch windows on macOS |
 | `Cmd/Ctrl+S` | Save |
 | `Cmd/Ctrl+Shift+S` | Save as Markdown |
-| `Cmd/Ctrl+Shift+E` | Export HTML |
+| `Cmd/Ctrl+Shift+E` | Export again in the last used format |
 | `Cmd+P` | Print preview on macOS |
 | `Cmd/Ctrl+B` / `I` | Bold / italic |
-| `Cmd/Ctrl+K` | Insert a link or edit its destination |
+| `Alt+K` / `Cmd+Option+K` | Insert a link or edit its destination on Windows / macOS |
 | `Cmd/Ctrl+F` / `H` | Find / replace |
 | `Cmd/Ctrl+A` | Select the document, or the current fence while editing code |
 | `Shift+Arrow` | Extend the selection |

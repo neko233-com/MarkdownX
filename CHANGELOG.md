@@ -1,5 +1,12 @@
 # Changelog
 
+## 0.1.82 - 2026-12-11
+
+- 修正文档中的快捷键：链接改为 `Alt+K`（macOS `Cmd+Option+K`），「快速打开」里的 `Ctrl/Cmd+K` 打开当前结果的操作菜单，`Ctrl/Cmd+Shift+E` 为「沿用上次的导出格式」。
+- 中英文 README 补全全局搜索（`Cmd/Ctrl+K`）与命令面板（`Cmd/Ctrl+Shift+P`）的说明和快捷键表。
+- `README.zh-CN.md` 收敛为指向 `README-CN.md` 的入口，避免第二份中文说明继续与新界面不一致。
+- 非 Windows/macOS 的工作区文件操作 fallback 与 CI 的 `fonts-noto-cjk` 安装随本版本实际发布，Linux 上 `go vet ./...`、`go test ./...` 全绿。
+
 ## 0.1.81 - 2026-12-09
 
 - 顶部菜单按功能分组（新建与打开、保存、导出、查找、分栏、缩放等），MarkdownX 应用菜单补充偏好设置、全局搜索、命令面板入口。命令面板同步显示菜单分组标题与快捷键，便于查找和维护。
