@@ -7,13 +7,13 @@ import (
 )
 
 const (
-	workspaceRowHeight     float32 = 26
-	workspaceArrowWidth    float32 = 18
-	workspaceRowPadding    float32 = 8
-	workspaceMinLabelWidth float32 = 72
-	workspaceIconWidth     float32 = 18
-	workspaceStartIndent   float32 = 4
-	workspaceLevelIndent   float32 = 16
+	workspaceRowHeight     float32 = 28
+	workspaceArrowWidth    float32 = 16
+	workspaceRowPadding    float32 = 10
+	workspaceMinLabelWidth float32 = 80
+	workspaceIconWidth     float32 = 20
+	workspaceStartIndent   float32 = 6
+	workspaceLevelIndent   float32 = 14
 )
 
 type workspaceTreeView struct {
