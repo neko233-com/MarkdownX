@@ -108,6 +108,21 @@ func (n *nativeAutomation) clickNode(window, role, label string) error {
 	return fmt.Errorf("no %s %q in the window", role, label)
 }
 
+// waitFor polls check until it succeeds or timeout passes. Native flows
+// settle asynchronously, so a state a click produces can take a few frames.
+func waitFor(timeout time.Duration, check func() bool) bool {
+	deadline := time.Now().Add(timeout)
+	for {
+		if check() {
+			return true
+		}
+		if time.Now().After(deadline) {
+			return false
+		}
+		time.Sleep(60 * time.Millisecond)
+	}
+}
+
 func has(nodes []automationNode, role, label string) bool {
 	for _, node := range nodes {
 		if node.Role == role && node.Label == label {
@@ -262,7 +277,7 @@ func NativeAcceptance(root, scratch, snapshots string, env []string) error {
 	}
 	window := "w1"
 
-	assertWorkspace := func(filename, content string) ([]automationNode, error) {
+	checkWorkspace := func(filename, content string) ([]automationNode, error) {
 		nodes, err := ui.nodes(window)
 		if err != nil {
 			return nil, err
@@ -306,8 +321,17 @@ func NativeAcceptance(root, scratch, snapshots string, env []string) error {
 		}
 		return nodes, nil
 	}
+	assertWorkspace := func(filename, content string) ([]automationNode, error) {
+		var nodes []automationNode
+		var lastErr error
+		waitFor(2*time.Second, func() bool {
+			nodes, lastErr = checkWorkspace(filename, content)
+			return lastErr == nil
+		})
+		return nodes, lastErr
+	}
 
-	assertOutline := func() (automationSnapshot, error) {
+	checkOutline := func() (automationSnapshot, error) {
 		snapshot, err := ui.snapshot(window)
 		if err != nil {
 			return snapshot, err
@@ -323,6 +347,15 @@ func NativeAcceptance(root, scratch, snapshots string, env []string) error {
 			return snapshot, fmt.Errorf("the outline misses its file-tree switch")
 		}
 		return snapshot, nil
+	}
+	assertOutline := func() (automationSnapshot, error) {
+		var snapshot automationSnapshot
+		var lastErr error
+		waitFor(2*time.Second, func() bool {
+			snapshot, lastErr = checkOutline()
+			return lastErr == nil
+		})
+		return snapshot, lastErr
 	}
 
 	logPath := filepath.Join(scratch, "app.log")
@@ -472,18 +505,30 @@ func NativeAcceptance(root, scratch, snapshots string, env []string) error {
 		return err
 	}
 	_ = ui.clickNode(window, "listItem", "文件一览")
-	snapshot, err := assertOutline()
-	if err != nil {
+	if _, err := assertOutline(); err != nil {
 		return err
 	}
-	found := false
-	for _, node := range snapshot.Nodes {
-		if node.Role == "textField" && node.Value == "文件一览" && node.ID == snapshot.Focus {
-			found = true
+	found := waitFor(2*time.Second, func() bool {
+		snapshot, err := ui.snapshot(window)
+		if err != nil {
+			return false
 		}
-	}
+		for _, node := range snapshot.Nodes {
+			if node.Role == "textField" && node.Value == "文件一览" && node.ID == snapshot.Focus {
+				return true
+			}
+		}
+		return false
+	})
 	if !found {
-		return fmt.Errorf("outline did not focus its target heading")
+		snapshot, _ := ui.snapshot(window)
+		var fields []string
+		for _, node := range snapshot.Nodes {
+			if node.Role == "textField" {
+				fields = append(fields, fmt.Sprintf("%s#%s=%q", node.ID, node.Label, node.Value))
+			}
+		}
+		return fmt.Errorf("outline did not focus its target heading: focus=%q fields=%v", snapshot.Focus, fields)
 	}
 	if err := ui.screenshot(snapshots, "outline", window); err != nil {
 		return err
