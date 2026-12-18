@@ -421,6 +421,7 @@ func (a *App) closeFind() {
 	a.finding = false
 	a.findQuery = ""
 	a.matches = nil
+	a.matchHits = nil
 	a.findKey = ""
 	a.matchIndex = 0
 	a.replacing = false

@@ -13,7 +13,7 @@ type menuSection struct {
 // searchable command sheet.
 var menuSections = map[string][]menuSection{
 	"文件": {
-		{title: "新建与打开", labels: []string{"新建", "新建标签页", "新建窗口", "打开…", "快速打开…", "最近文档…", "打开文件夹…", "重新打开已关闭的文件"}},
+		{title: "新建与打开", labels: []string{"新建", "新建标签页", "新建窗口", "打开…", "快速打开…", "最近文档…", "打开文件夹…", "最近文件夹…", "重新打开已关闭的文件"}},
 		{title: "保存", labels: []string{"保存", "制作文档副本", "另存为 Markdown…", "全部保存", "密码保存…"}},
 		{title: "导出", labels: []string{"沿用上次的导出格式…", "导出 HTML…", "导出 PDF…", "打印预览…", "导出书籍 (.mdxb)…"}},
 		{title: "模板与偏好", labels: []string{"存为模板…", "模板…", "偏好设置…"}},
@@ -51,6 +51,15 @@ var menuSections = map[string][]menuSection{
 
 // nativeMenuLabels are the top-level menus in display order.
 var nativeMenuLabels = []string{"文件", "编辑", "段落", "格式", "视图"}
+
+// nativeFileSections is the short File menu in the menu bar: opening a file
+// or folder, recent history, saving and settings, and Quit. Every other file
+// command keeps its shortcut and stays in the command palette and search.
+var nativeFileSections = []menuSection{
+	{title: "打开", labels: []string{"新建", "打开…", "打开文件夹…", "最近文件夹…", "最近文档…"}},
+	{title: "保存", labels: []string{"保存", "全部保存", "另存为 Markdown…"}},
+	{title: "设置", labels: []string{"偏好设置…"}},
+}
 
 func commandByLabel(menu, label string) (command, bool) {
 	for _, cmd := range commands {

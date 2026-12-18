@@ -58,6 +58,13 @@ func (a *App) refreshMatches() {
 	}
 	a.findKey = key
 	a.matches = a.findMatches(a.findQuery)
+	a.matchHits = nil
+	for _, hit := range a.matches {
+		if a.matchHits == nil {
+			a.matchHits = make(map[doc.BlockID][]findHit)
+		}
+		a.matchHits[hit.block] = append(a.matchHits[hit.block], hit)
+	}
 	if a.matchIndex >= len(a.matches) {
 		a.matchIndex = 0
 	}

@@ -3,6 +3,7 @@ package app
 import (
 	"encoding/hex"
 	"reflect"
+	"slices"
 	"strings"
 	"unicode/utf8"
 
@@ -15,26 +16,30 @@ import (
 )
 
 type blockBuffer struct {
-	native       *richtext.Document
-	version      uint64
-	model        doc.RichText
-	visible      string
-	align        doc.Align
-	color        ui.Color
-	accent       ui.Color
-	references   string
-	referenceTip string
-	plainTyping  bool
-	followHead   bool
-	font         ui.Font
-	tableWidth   cellWidthMeasurement
-	bounds       ui.Rect
-	layouts      map[int]*paragraphLayout
-	language     fenceLanguage
-	syntax       codeSyntax
-	pointerPoint ui.Point
-	pointerMods  ui.Modifiers
-	pointerDown  bool
+	native          *richtext.Document
+	version         uint64
+	model           doc.RichText
+	visible         string
+	align           doc.Align
+	color           ui.Color
+	accent          ui.Color
+	references      string
+	referenceTip    string
+	plainTyping     bool
+	followHead      bool
+	font            ui.Font
+	tableWidth      cellWidthMeasurement
+	bounds          ui.Rect
+	layouts         map[int]*paragraphLayout
+	language        fenceLanguage
+	syntax          codeSyntax
+	spansVersion    int
+	lastSyntax      int
+	highlightRanges []findHighlight
+	highlightDark   bool
+	pointerPoint    ui.Point
+	pointerMods     ui.Modifiers
+	pointerDown     bool
 }
 
 func (a *App) nativeText(b *doc.Block) richtext.Text {
@@ -225,11 +230,26 @@ func (a *App) blockInput(c *ui.Context, b *doc.Block, size float32, bold ...bool
 		p.native.SetTypingAttributes(richtext.Attributes{})
 		p.plainTyping = false
 	}
-	p.syntax.prepare(b, c.Theme())
+	theme := c.Theme()
+	p.syntax.prepare(b, theme)
+	highlights := a.blockFindHighlights(b, p.visible)
+	if p.lastSyntax != p.syntax.version || p.highlightDark != theme.Dark || !slices.Equal(p.highlightRanges, highlights) {
+		p.lastSyntax = p.syntax.version
+		p.highlightRanges = highlights
+		p.highlightDark = theme.Dark
+		p.spansVersion++
+	}
+	var findStarts []int
+	if len(highlights) > 0 {
+		findStarts = lineOffsets(p.visible)
+	}
+	findColor := theme.Warning.Mix(theme.Background, 0.72)
+	findCurrentColor := theme.Warning.Mix(theme.Background, 0.36)
+	visibleLen := len(p.visible)
 	options := richtext.EditorOptions{
 		Label: "正文", Font: font, NoMarkdown: true, NoScrollbar: true,
-		Theme:        &richtext.Theme{Text: a.inlineColor, CodeSize: documentCodeScale, CodeBackground: c.Theme().Surface},
-		SpansVersion: p.syntax.version,
+		Theme:        &richtext.Theme{Text: a.inlineColor, CodeSize: documentCodeScale, CodeBackground: theme.Surface},
+		SpansVersion: p.spansVersion,
 		Spans: func(i int, style richtext.ParagraphStyle, spans []ui.Span) []ui.Span {
 			for j := range spans {
 				if spans[j].Radius > 0 && spans[j].Font == "monospace" {
@@ -237,6 +257,9 @@ func (a *App) blockInput(c *ui.Context, b *doc.Block, size float32, bold ...bool
 				}
 			}
 			spans = p.syntax.paint(i, spans)
+			if len(highlights) > 0 {
+				spans = applyFindHighlights(spans, i, findStarts, visibleLen, highlights, findColor, findCurrentColor)
+			}
 			p.layouts[i] = &paragraphLayout{spans: spans, align: style.Align}
 			return spans
 		},

@@ -273,13 +273,22 @@ func (d *desktopWindows) menu() *mygo.Menu {
 				mygo.Separator(),
 			}
 		}
-		for i, section := range menuSections[label] {
+		sections := menuSections[label]
+		if label == "文件" {
+			sections = nativeFileSections
+		}
+		for i, section := range sections {
 			if i > 0 || len(entries) > 0 {
 				entries = append(entries, mygo.Separator())
 			}
 			for _, cmd := range sectionCommands(label, section) {
 				entries = append(entries, d.menuItem(cmd))
 			}
+		}
+		if label == "文件" {
+			entries = append(entries, mygo.Separator(), &mygo.MenuItem{Role: mygo.RoleQuit})
+			items = append(items, &mygo.MenuItem{Label: label, Submenu: entries})
+			continue
 		}
 		// Commands added in the future but not yet placed in a section stay visible.
 		placed := make(map[string]bool)

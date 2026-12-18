@@ -110,6 +110,14 @@ func (a *App) openRecent() {
 	a.quickCategory = quickRecents
 }
 
+// openRecentFolders picks from the pinned and recently opened folders.
+func (a *App) openRecentFolders() {
+	a.quickOpen, a.quickFocus, a.quickRecent = true, true, false
+	a.quickActions = false
+	a.quickQuery, a.quickIndex = "", 0
+	a.quickCategory = quickFolders
+}
+
 type quickCategory uint8
 
 const (
@@ -231,6 +239,8 @@ func (a *App) quickOpenDialog(c *ui.Context) {
 			label := "快速打开"
 			if a.quickRecent {
 				label = "最近文档"
+			} else if a.quickCategory == quickFolders {
+				label = "最近文件夹"
 			}
 			e := ui.TextInput(c.Key("quick-open"), &a.quickQuery).Label(label).Placeholder("搜索文件名、路径或标题")
 			if a.quickFocus {
@@ -291,10 +301,18 @@ func (a *App) quickOpenDialog(c *ui.Context) {
 						if len(hits) == 0 {
 							ui.Text(c, "没有匹配结果").TextColor(c.Theme().TextMuted)
 						}
+						words := strings.Fields(strings.ToLower(a.quickQuery))
 						for i, hit := range hits {
 							row := ui.ButtonBase(c.Key(hit)).Height(27).FillWidth().Padding(0, 7).
 								Justify(ui.Start).Label(firstNonEmpty(hit.path, hit.name)).AccessSelected(i == a.quickIndex)
-							row.Children(func() { ui.Text(c, hit.name).SingleLine().TruncateMiddle().MinWidth(0) })
+							row.Children(func() {
+								if len(words) == 0 {
+									ui.Text(c, hit.name).SingleLine().TruncateMiddle().MinWidth(0)
+									return
+								}
+								ui.RichText(c, highlightSpans(hit.name, words, c.Theme().Warning.Mix(c.Theme().Background, 0.7))...).
+									SingleLine().TruncateMiddle().MinWidth(0)
+							})
 							row.ContextMenu(func(menu *ui.Menu) { a.quickHitActions(menu, hit) })
 							if i == a.quickIndex {
 								row.Background(c.Theme().Selection).ScrollIntoView()

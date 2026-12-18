@@ -59,6 +59,7 @@ func commandsFor(platform string) []command {
 	add(file, "快速打开…", platformKey("Ctrl+P", "Cmd+Shift+O"), windowCommand, (*App).openQuickOpen)
 	add(file, "最近文档…", "", windowCommand, (*App).openRecent)
 	add(file, "打开文件夹…", platformKey("Ctrl+Shift+O", ""), windowCommand, (*App).ChooseFolder)
+	add(file, "最近文件夹…", "", windowCommand, (*App).openRecentFolders)
 	add(file, "重新打开已关闭的文件", "CmdOrCtrl+Shift+T", windowCommand, (*App).reopenClosed)
 	add(file, "保存", "CmdOrCtrl+S", windowCommand, (*App).Save)
 	add(file, "制作文档副本", platformKey("", "Cmd+Shift+S"), windowCommand, (*App).duplicateDocument)

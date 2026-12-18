@@ -25,7 +25,7 @@ var documentFont = sync.OnceValue(func() string {
 
 const (
 	documentFontSize  float32 = 16
-	documentLeading   float32 = 1.6
+	documentLeading   float32 = 1.8
 	documentCodeScale float32 = 0.92
 	inlineCodePadding float32 = 2
 )
@@ -35,35 +35,36 @@ func documentInk(t *ui.Theme) ui.Color { return t.Text.Mix(t.Background, 0.12) }
 func headingMetrics(level uint8) (size, leading float32) {
 	switch level {
 	case 1:
-		return 36, 1.2
+		return 36, 1.25
 	case 2:
-		return 28, 1.225
+		return 28, 1.3
 	case 3:
-		return 24, 1.43
+		return 24, 1.45
 	case 4:
-		return 20, 1.4
+		return 20, 1.45
 	default:
-		return 16, 1.4
+		return 16, 1.45
 	}
 }
 
+// blockSpacing leaves room between blocks for a relaxed reading rhythm.
 func blockSpacing(before, after *doc.Block) float32 {
 	if h, heading := before.Kind.(doc.HeadingKind); heading {
 		if h.Level == 1 {
-			return 12
+			return 18
 		}
 		if after.Kind.IsList() {
-			return 14
+			return 16
 		}
-		return 16
+		return 20
 	}
 	if _, heading := after.Kind.(doc.HeadingKind); heading {
-		return 14
+		return 18
 	}
 	if before.Kind.IsList() && after.Kind.IsList() {
-		return 8
+		return 10
 	}
-	return 12.8
+	return 16
 }
 
 func (a *App) listItem(c *ui.Context, b *doc.Block, marker string) {

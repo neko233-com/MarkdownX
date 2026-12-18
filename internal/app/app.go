@@ -106,6 +106,7 @@ type documentTab struct {
 	findKey     string
 	replacing   bool
 	matches     []findHit
+	matchHits   map[doc.BlockID][]findHit
 	matchIndex  int
 	// focusReq asks the next frame to focus a block's text input.
 	focusReq doc.BlockID

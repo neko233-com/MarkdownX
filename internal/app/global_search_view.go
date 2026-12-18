@@ -89,16 +89,29 @@ func (a *App) globalSearchDialog(c *ui.Context) {
 						if i == s.selected {
 							row.Background(t.Selection).ScrollIntoView()
 						}
+						words := strings.Fields(strings.ToLower(s.query))
+						matchColor := t.Warning.Mix(t.Background, 0.7)
 						row.Children(func() {
 							kind := a.globalHitPrefix(hit)
 							ui.Text(c, kind).FontSize(11).TextColor(t.TextMuted).Shrink(0)
-							ui.Text(c, hit.label).FontSize(13).SingleLine().TruncateMiddle().Grow(1).MinWidth(0)
+							if len(words) > 0 && hit.kind != globalHitContent {
+								ui.RichText(c, highlightSpans(hit.label, words, matchColor)...).
+									FontSize(13).SingleLine().TruncateMiddle().Grow(1).MinWidth(0)
+							} else {
+								ui.Text(c, hit.label).FontSize(13).SingleLine().TruncateMiddle().Grow(1).MinWidth(0)
+							}
 							if hit.kind == globalHitCommand {
 								ui.Text(c, hit.detail).FontSize(11).TextColor(t.TextMuted).Shrink(0)
 							}
 						})
 						if hit.kind == globalHitContent {
-							ui.Text(c, itoa(hit.line)+"  "+hit.excerpt).FontSize(11).TextColor(t.TextMuted).SingleLine().TruncateMiddle()
+							excerpt := itoa(hit.line) + "  " + hit.excerpt
+							if strings.TrimSpace(s.query) != "" {
+								ui.RichText(c, highlightSpans(excerpt, []string{s.query}, matchColor)...).
+									FontSize(11).TextColor(t.TextMuted).SingleLine().TruncateMiddle()
+							} else {
+								ui.Text(c, excerpt).FontSize(11).TextColor(t.TextMuted).SingleLine().TruncateMiddle()
+							}
 						} else if hit.kind == globalHitFile {
 							ui.Text(c, hit.detail).FontSize(11).TextColor(t.TextMuted).SingleLine().TruncateMiddle()
 						}
