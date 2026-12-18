@@ -465,12 +465,10 @@ func (t *RichText) AllMarks(start, end int, f func(*Marks)) bool {
 }
 
 func markOK(m *Marks, f func(*Marks)) bool {
-	ok := true
-	// f is a predicate in the Rust code; in Go callers pass a func that
-	// returns nothing, so AllMarks is only used with setters. Keep a
-	// tolerant default: run f and report true.
+	// Callers pass a setter, so every selected span is visited and the
+	// result is always accepted.
 	f(m)
-	return ok
+	return true
 }
 
 // PlainText is the text with equations replaced by their LaTeX source and

@@ -232,7 +232,7 @@ func TestFileTreeStartupModesUseSavedFilesAndDefaultWorkspace(t *testing.T) {
 		t.Fatal(err)
 	}
 	a := New(root)
-	tr := ui.NewTester(a.View, 760, 420)
+	tr := ui.NewTester(a.View, 900, 700)
 	tr.Frame()
 	if a.root != root || a.path != "" || !workspaceTestFocused(a, tr, filepath.Base(root)) || !tr.HasText("章节") {
 		t.Fatal("the launch argument did not open and focus a workspace tree")
@@ -252,6 +252,7 @@ func TestFileTreeStartupModesUseSavedFilesAndDefaultWorkspace(t *testing.T) {
 	}
 
 	tr.Key(ui.Cmd, ui.KeyComma)
+	workspaceTestClick(t, tr, "工作区")
 	if !a.prefsOpen || !tr.HasText("默认启动文件夹") {
 		t.Fatal("the new document startup settings are missing")
 	}

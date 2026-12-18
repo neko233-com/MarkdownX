@@ -61,6 +61,41 @@ func (n *workspaceNode) index(nodes map[string]*workspaceNode) int {
 }
 
 func (a *App) refreshFiles() {
+	// A synchronous refresh supersedes any scan still in flight.
+	a.scanRevision++
+	tree, files := readWorkspace(a.root, a.treeFilter)
+	a.applyWorkspace(tree, files)
+}
+
+// requestWorkspaceRefresh walks the folder off the UI thread when a window
+// can deliver the result back. A 20k-file folder takes ~350ms, which used to
+// freeze a frame on every watcher event.
+func (a *App) requestWorkspaceRefresh() {
+	if a.win == nil || a.scanPending {
+		if a.win == nil {
+			a.refreshFiles()
+		}
+		return
+	}
+	a.scanRevision++
+	revision, root := a.scanRevision, a.root
+	filter := a.treeFilter
+	a.scanPending = true
+	go func() {
+		tree, files := readWorkspace(root, filter)
+		a.win.Update(func() {
+			a.scanPending = false
+			if revision != a.scanRevision || root != a.root {
+				return
+			}
+			a.applyWorkspace(tree, files)
+		})
+	}()
+}
+
+// applyWorkspace installs a finished scan, keeping the view's cursor and
+// open folders when the root did not change.
+func (a *App) applyWorkspace(tree *workspaceNode, files []string) {
 	a.treeRevision++
 	previousFile := a.activeWorkspacePath()
 	previousNodes := a.treeNodes
@@ -68,7 +103,7 @@ func (a *App) refreshFiles() {
 	if a.tree != nil {
 		previousRoot = a.tree.path
 	}
-	a.tree, a.files = readWorkspace(a.root, a.treeFilter)
+	a.tree, a.files = tree, files
 	a.treeOrder.sort(a.tree)
 	if a.tree == nil {
 		a.treeNodes, a.treeView = nil, nil
@@ -438,8 +473,8 @@ func (a *App) checkWorkspace(c *ui.Context) {
 		a.treeWatch = watchWorkspace(a.root, a.treeFilter, c.Services())
 	}
 	if watch := a.treeWatch; watch != nil {
-		if watch.changed.Swap(false) {
-			a.refreshFiles()
+		if !a.scanPending && watch.changed.Swap(false) {
+			a.requestWorkspaceRefresh()
 		}
 		if !watch.stopped.Load() {
 			return

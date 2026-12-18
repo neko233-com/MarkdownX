@@ -40,7 +40,7 @@ jobs:
       - name: Check tag matches mygo.json
         run: |
           set -euo pipefail
-          version="$(python3 -c "import json; print(json.load(open('mygo.json'))['version'])")"
+          version="$(jq -r .version mygo.json)"
           test "v${version}" = "${RELEASE_TAG}"
 
       - name: Install NSIS
@@ -59,7 +59,7 @@ jobs:
         run: |
           set -euo pipefail
           mkdir -p out/cli
-          for pair in "markdownx-server:markdownx-server" "markdownx-convert:mdx-convert" "mdx-enc:mdx-enc"; do
+          for pair in "markdownx-server:markdownx-server" "markdownx-convert:mdx-convert" "mdx-enc:mdx-enc" "mdxb:mdxb"; do
             dir="${pair%%:*}"
             name="${pair##*:}"
             go build -trimpath -ldflags "-s -w" -o "out/cli/${name}.exe" "./cmd/${dir}"
@@ -99,7 +99,7 @@ jobs:
       - name: Check tag matches mygo.json
         run: |
           set -euo pipefail
-          version="$(python3 -c "import json; print(json.load(open('mygo.json'))['version'])")"
+          version="$(jq -r .version mygo.json)"
           test "v${version}" = "${RELEASE_TAG}"
 
       - name: Build desktop app and disk image
@@ -113,7 +113,7 @@ jobs:
         run: |
           set -euo pipefail
           mkdir -p out/cli
-          for pair in "markdownx-server:markdownx-server" "markdownx-convert:mdx-convert" "mdx-enc:mdx-enc"; do
+          for pair in "markdownx-server:markdownx-server" "markdownx-convert:mdx-convert" "mdx-enc:mdx-enc" "mdxb:mdxb"; do
             dir="${pair%%:*}"
             name="${pair##*:}"
             go build -trimpath -ldflags "-s -w" -o "out/cli/${name}" "./cmd/${dir}"

@@ -90,10 +90,10 @@ type seg struct {
 }
 
 type para struct {
-	segs   []seg
-	style  string
-	numID  string
-	ilvl   int
+	segs    []seg
+	style   string
+	numID   string
+	ilvl    int
 	outline int // w:outlineLvl + 1, or 0 when the paragraph carries none
 }
 

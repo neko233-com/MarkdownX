@@ -105,12 +105,6 @@ func (a *App) openGlobalSearch() {
 	a.openGlobalSearchIn("")
 }
 
-func (a *App) closeGlobalSearch() {
-	a.global.open = false
-	a.global.stop()
-	a.services.Invalidate()
-}
-
 // globalCommandHits searches labels, menu names and shortcut text.
 func (a *App) globalCommandHits(words []string) []globalHit {
 	var hits []globalHit

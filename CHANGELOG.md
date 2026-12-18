@@ -1,5 +1,14 @@
 # Changelog
 
+## 0.2.0 - 2026-12-18
+
+- 仓库彻底移除 Python：`.mdxb` agent 工具、QA 验收、开始指南生成器全部移植为 Go（`cmd/mdxb`、`cmd/mdx-qa`、`cmd/mdx-guides`），网页测试改用 Node，Rust 时代的测试驱动与素材全部删除。
+- 浏览器阅读器与协作编辑器改为 TypeScript 源码（`web/src`、`internal/server/web/src`），`tsc` 产物提交入库；CI 校验类型与产物。
+- 新增 `Taskfile.yml` 统一入口（`task verify`、`task check`、`task check:native`、`task package` 等）；Go 工具链加入 staticcheck 与 govulncheck，Go 升至 1.27.5，MyGo 升至 v0.11.1。
+- 文档视口虚拟化：只构建可见窗口内的块，3000 块文档一帧约 57ms → 0.7ms；路径索引修复让同一文档从 103ms 降到 34.5ms（虚拟化前）。
+- 工作区扫描移到后台线程，2 万文件的目录刷新不再冻结界面。
+- 设置面板扩展为四分区（编辑、外观、工作区、PDF 导出）；自动保存默认开启，显式关闭会持久保存。
+- 原生验收增加最小窗口宽度场景，并覆盖安装包的默认路径、Unicode 路径、原地升级与选择性卸载。
 ## 0.1.83 - 2026-12-11
 
 - 目录树排版统一调整：行高 26→28，箭头槽 18→16，行右留白 8→10，图标槽 18→20，起始缩进 4→6，每级缩进 16→14，窄侧栏保底名字宽 72→80。

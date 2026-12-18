@@ -19,8 +19,9 @@ mygo-update.key
 server/data/
 .codegraph233/
 .workbuddy/
-__pycache__/
-*.pyc
+
+# web frontend toolchain
+/node_modules/
 
 # local test/build reports
 /test-results/

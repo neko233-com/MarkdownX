@@ -18,7 +18,9 @@ import (
 	"github.com/neko233/markdownx/internal/rage"
 )
 
-//go:embed web/*
+// web/src holds the TypeScript sources; only the page and its build are embedded.
+//
+//go:embed web/index.html web/js
 var webFS embed.FS
 
 // Config is how the server runs.

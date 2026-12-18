@@ -60,12 +60,12 @@ func TestExportsCommonBlocks(t *testing.T) {
 			NewBlock(OrderedKind{}, PlainRich("one")).WithChildren(NewBlock(BulletKind{}, PlainRich("sub"))),
 			NewBlock(OrderedKind{}, PlainRich("two")),
 			NewBlock(TodoKind{Done: true}, PlainRich("done")),
-			NewBlock(CodeKind{Lang: "Rust"}, PlainRich("fn main() {}")),
+			NewBlock(CodeKind{Lang: "Go"}, PlainRich("func main() {}")),
 			NewBlock(QuoteKind{}, RichText{}).WithChildren(TextBlock("q")),
 			NewBlock(DividerKind{}, RichText{}),
 		},
 	}
-	want := "# 标题\n\n## 小节\n\na **bold** [link](https://x.y)\n\n1. one\n   - sub\n2. two\n- [x] done\n\n```rust\nfn main() {}\n```\n\n> q\n\n---\n"
+	want := "# 标题\n\n## 小节\n\na **bold** [link](https://x.y)\n\n1. one\n   - sub\n2. two\n- [x] done\n\n```go\nfunc main() {}\n```\n\n> q\n\n---\n"
 	if got := ToMarkdown(d); got != want {
 		t.Fatalf("got:\n%q\nwant:\n%q", got, want)
 	}

@@ -1,7 +1,7 @@
 ﻿# 开发约定（给 AI 助手和人）
 
 MarkdownX 现在是一个 **Go + MyGo（github.com/egoist/mygo）** 的桌面应用，目标平台只有
-Windows x64 与 macOS arm64。Rust 实现已经完全移除。
+Windows x64 与 macOS arm64。
 
 ## 代码结构
 
@@ -17,6 +17,8 @@ Windows x64 与 macOS arm64。Rust 实现已经完全移除。
 | `internal/export` | 自包含 HTML 导出 |
 | `internal/book` | `.mdxb` 书籍：信封、章节、资源 |
 | `internal/server` | HTTP API、Git 历史、SSE、网页编辑器 |
+| `web` | 浏览器阅读器：TypeScript 源码在 `web/src`，编译到 `web/js` |
+| `internal/server/web` | 协作编辑器页面：TypeScript 源码在 `src`，编译到 `js` |
 | `internal/app` | MyGo 原生 UI：窗口、侧栏、工具栏、预览 |
 | `internal/rage` | 密码 / 服务端密钥加密 |
 | `mygo.json` | 应用名、版本、图标、文件关联、安装包配置 |
@@ -44,16 +46,19 @@ Windows x64 与 macOS arm64。Rust 实现已经完全移除。
 - **Markdown 读写必须往返无损。** 改了 `internal/doc` 的解析或导出，
   `internal/doc` 与 `internal/editor` 的测试必须全绿；新增块类型要同时补往返测试。
 - **主题颜色用 `c.Theme()` 的语义 token**，不要写死十六进制。
+- **网页前端只写 TypeScript。** `web/src` 与 `internal/server/web/src` 是唯一源码；
+  改完运行 `npm run build:web`，并把生成的 `web/js`、`internal/server/web/js` 一起提交。
+  不要直接编辑生成的 `.js`。CI 用 `npm run check:web` 做类型检查并校验产物是最新的。
 - `go vet ./...` 与 `go test ./...` 每次都必须是干净的。
 
 ## 批量验收与产物保留
 
 - 主流程使用左侧文件树和文档大纲，右侧原位阅读与编辑当前文档。顶部「文件／大纲」和左下角按钮切换这两页，底栏箭头显隐侧栏。单击文件或按 Enter 原位打开，单击大纲标题定位正文并保持侧栏展开。单文档窗口使用系统标题栏和菜单，底部提供源码开关、编辑状态及字数。
 - 每批先列齐目标、差异、实现和用例，再集中验收。主流程覆盖空目录、文件夹展开、同窗切换、两页切换、实时大纲、标题定位、源码往返和无损保存。目录功能的回归保留排序、筛选、搜索、键盘与右键、外部文件变化、拖放和撤销。
-- 一次跑完 `python -B scripts/check.py --native`，包含 Go 检查、全量测试、Windows amd64 和 macOS arm64 编译、隔离的原生窗口交互与截图。逐场景审阅默认宽度、窄窗口、高 DPI、浅色和深色布局。集中修复发现的失败后重跑同一验收入口。
+- 一次跑完 `task check:native`（纯后台时用 `task check`），包含 Go 检查、全量测试、Windows amd64 和 macOS arm64 编译、隔离的原生窗口交互与截图。逐场景审阅默认宽度、窄窗口、高 DPI、浅色和深色布局。集中修复发现的失败后重跑同一验收入口。
 - 分别记录编译、无窗口截图、原生窗口和系统拖放的实际验证范围。macOS 交叉编译只证明目标可编译，原生窗口与系统手势需在对应桌面验证。
 - 一轮使用一个临时目录，结束时关闭测试进程并清理临时工作区、设置、工具副本、套接字和日志。截图及清单固定保存在 `dist/qa/desktop`，覆盖上一次验收的报告。保留失败现场时只留下定位问题所需的文件。
-- 发布包输出到 `dist/release/<version>`。校验并安装当前 Windows 版本后，先用 `python -B scripts/clean_test_artifacts.py --prune-releases --dry-run` 核对范围，再移除超出保留量的本地包。常规保留当前版本、最近两个通过校验的版本及仍安装的版本。只处理该目录内结构及校验和均匹配的产物。
+- 发布包输出到 `dist/release/<version>`。校验并安装当前 Windows 版本后，先用 `task clean:releases` 核对范围，再运行 `go run ./cmd/mdx-qa clean --prune-releases` 移除超出保留量的本地包。常规保留当前版本、最近两个通过校验的版本及仍安装的版本。只处理该目录内结构及校验和均匹配的产物。
 
 ## 构建产物
 

@@ -4,7 +4,7 @@
   "roots": [
     { "key": "markdownx", "path": ".", "role": "full" }
   ],
-  "languages": ["go", "typescript", "javascript", "python", "powershell"],
+  "languages": ["go", "typescript", "javascript", "powershell"],
   "exclude": [
     ".git",
     ".codegraph233",

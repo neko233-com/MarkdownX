@@ -194,6 +194,14 @@ type Core struct {
 	undo     []snapshot
 	redo     []snapshot
 	lastKind EditKind
+
+	// paths indexes every block id to its location. A cached path is
+	// validated by resolving it back to the same id, so any structural edit
+	// is safe: a stale entry fails the check and the index is rebuilt once.
+	// Path used to walk the whole tree per lookup, which made table
+	// rendering quadratic in the document size.
+	paths   map[doc.BlockID]Path
+	pathDoc *doc.Document
 }
 
 // New makes an editor over a document, with the caret in the title when the
@@ -215,7 +223,45 @@ func (c *Core) Path(id doc.BlockID) (Path, bool) {
 	if id == Title {
 		return nil, false
 	}
-	return FindPath(c.Doc.Blocks, id)
+	if c.pathDoc != c.Doc {
+		c.paths, c.pathDoc = nil, c.Doc
+	}
+	if p, ok := c.paths[id]; ok && pathID(c.Doc.Blocks, p) == id {
+		return p, true
+	}
+	c.paths = make(map[doc.BlockID]Path)
+	indexPaths(c.Doc.Blocks, nil, c.paths)
+	p, ok := c.paths[id]
+	return p, ok
+}
+
+// pathID resolves a path back to its block id, 0 when the path no longer fits.
+func pathID(blocks []*doc.Block, p Path) doc.BlockID {
+	if b := BlockAt(blocks, p); b != nil {
+		return b.ID
+	}
+	return 0
+}
+
+// indexPaths records every block's path, including blocks inside table cells.
+func indexPaths(blocks []*doc.Block, prefix Path, out map[doc.BlockID]Path) {
+	for i, b := range blocks {
+		p := make(Path, len(prefix)+1)
+		copy(p, prefix)
+		p[len(prefix)] = Seg{Index: i}
+		out[b.ID] = p
+		indexPaths(b.Children, p, out)
+		if tk, ok := b.Kind.(doc.TableKind); ok && tk.Table != nil {
+			for r := range tk.Table.Rows {
+				for col := range tk.Table.Rows[r] {
+					cp := make(Path, len(p)+1)
+					copy(cp, p)
+					cp[len(p)] = Seg{IsCell: true, R: r, C: col}
+					indexPaths(tk.Table.Rows[r][col].Blocks, cp, out)
+				}
+			}
+		}
+	}
 }
 
 // Block resolves an id to a block.
@@ -509,18 +555,6 @@ func (c *Core) Enter() {
 	}
 	c.Sel = Caret(Pos{Block: nb.ID})
 	c.touch()
-}
-
-func resetForSplit(k doc.BlockKind) doc.BlockKind {
-	switch kk := k.(type) {
-	case doc.HeadingKind:
-		return doc.HeadingKind{Level: kk.Level}
-	case doc.OrderedKind:
-		return doc.OrderedKind{}
-	case doc.TodoKind:
-		return doc.TodoKind{}
-	}
-	return k
 }
 
 func (c *Core) parentHasText(id doc.BlockID) bool {

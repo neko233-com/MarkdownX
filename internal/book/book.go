@@ -28,11 +28,11 @@ type Book struct {
 	Subtitle Localized `json:"subtitle,omitempty"`
 	Authors  []string  `json:"authors,omitempty"`
 	// Languages are the editions the book carries, Chinese first.
-	Languages       []string `json:"languages,omitempty"`
-	DefaultLanguage string   `json:"default_language,omitempty"`
-	Cover           string   `json:"cover,omitempty"`
-	Theme           Theme    `json:"theme,omitempty"`
-	Reading         Reading  `json:"reading,omitempty"`
+	Languages       []string  `json:"languages,omitempty"`
+	DefaultLanguage string    `json:"default_language,omitempty"`
+	Cover           string    `json:"cover,omitempty"`
+	Theme           Theme     `json:"theme,omitempty"`
+	Reading         Reading   `json:"reading,omitempty"`
 	Chapters        []Chapter `json:"chapters"`
 	// Assets holds every media file the chapters reference, base64-encoded.
 	Assets    map[string]Asset `json:"assets,omitempty"`
@@ -88,14 +88,14 @@ type Reading struct {
 
 // Chapter is one chapter, in one or two languages.
 type Chapter struct {
-	ID            string    `json:"id"`
-	Title         Localized `json:"title,omitempty"`
-	Format        string    `json:"format,omitempty"`
-	Content       string    `json:"content"`
-	FormatEN      string    `json:"format_en,omitempty"`
-	ContentEN     string    `json:"content_en,omitempty"`
-	SourcePath    string    `json:"source_path,omitempty"`
-	SourceENPath  string    `json:"source_en_path,omitempty"`
+	ID           string    `json:"id"`
+	Title        Localized `json:"title,omitempty"`
+	Format       string    `json:"format,omitempty"`
+	Content      string    `json:"content"`
+	FormatEN     string    `json:"format_en,omitempty"`
+	ContentEN    string    `json:"content_en,omitempty"`
+	SourcePath   string    `json:"source_path,omitempty"`
+	SourceENPath string    `json:"source_en_path,omitempty"`
 }
 
 // Asset is one embedded file.

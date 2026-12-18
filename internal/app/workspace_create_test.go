@@ -26,6 +26,7 @@ func TestFileTreeCreatesBesideAFileWithThePreferredType(t *testing.T) {
 	tr := ui.NewTester(a.View, 960, 680)
 	tr.Frame()
 	tr.Key(ui.Cmd, ui.KeyComma)
+	workspaceTestClick(t, tr, "工作区")
 	workspaceTestClick(t, tr, ".md")
 	workspaceTestClick(t, tr, ".text")
 	if got := loadSettings().TreeDocumentExt; got != ".text" {

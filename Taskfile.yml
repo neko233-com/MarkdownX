@@ -1,0 +1,98 @@
+version: '3'
+
+tasks:
+  default:
+    desc: List the available tasks
+    cmds:
+      - task --list
+
+  build:
+    desc: Build the desktop app for this platform
+    cmds:
+      - go tool mygo build -o dist
+
+  build:windows:
+    desc: Build the Windows x64 installer and portable exe
+    cmds:
+      - go tool mygo build -platform windows/amd64 -o dist
+
+  build:macos:
+    desc: Build the macOS arm64 app (the dmg needs macOS)
+    cmds:
+      - go tool mygo build -platform darwin/arm64 -o dist
+
+  package:
+    desc: Build a local Windows package with SHA256SUMS
+    cmds:
+      - pwsh -File scripts/package.ps1
+
+  test:
+    desc: Headless Go tests
+    cmds:
+      - go test ./... -count=1
+
+  vet:
+    desc: Go and MyGo static checks
+    cmds:
+      - go vet ./...
+      - go tool mygo vet .
+
+  web:install:
+    desc: Install the web toolchain
+    cmds:
+      - npm ci
+
+  web:check:
+    desc: Type-check the browser frontend
+    cmds:
+      - npm run check:web
+
+  web:build:
+    desc: Rebuild the committed web JavaScript
+    cmds:
+      - npm run build:web
+
+  web:test:
+    desc: Browser-reader tests on Node
+    cmds:
+      - npm run test:web
+
+  fmt:
+    desc: Format Go and rebuild the committed web output
+    cmds:
+      - gofmt -w .
+      - npm run build:web
+
+  lint:go:
+    desc: Static analysis and vulnerability scan
+    cmds:
+      - go tool staticcheck ./...
+      - go tool govulncheck ./...
+
+  verify:
+    desc: Everything headless - Go checks plus the web frontend
+    cmds:
+      - task: check
+      - task: lint:go
+      - task: web:check
+      - task: web:test
+
+  check:
+    desc: Headless Go verification (no window)
+    cmds:
+      - go run ./cmd/mdx-qa check
+
+  check:native:
+    desc: Verification plus native desktop acceptance on this machine
+    cmds:
+      - go run ./cmd/mdx-qa check --native
+
+  clean:
+    desc: Remove generated test residue
+    cmds:
+      - go run ./cmd/mdx-qa clean
+
+  clean:releases:
+    desc: Prune verified local packages after installing the current version
+    cmds:
+      - go run ./cmd/mdx-qa clean --prune-releases --dry-run

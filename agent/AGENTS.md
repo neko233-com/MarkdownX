@@ -16,9 +16,7 @@ You are working on a MarkdownX book, not a web page.
   write absolute paths, `..`, backslashes or `:` into an asset key.
 - Annotations belong in `.annotations.json` sidecars, keyed by block path.
   Do not insert comment markers into the prose.
-- Run `python tools/agent/mdxb.py check <book-or-folder>` after every pack.
+- Run `go run ./cmd/mdxb check <book-or-folder>` after every pack.
   A release is not ready while `check` fails.
-- Run `python -m py_compile` after changing `tools/agent/mdxb.py` or
-  `examples/build.py`.
 - Do not hand-edit generated `.mdxb` JSON if the chapter source exists; fix
   the source and repack.

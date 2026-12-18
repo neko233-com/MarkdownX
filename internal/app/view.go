@@ -234,15 +234,7 @@ func (a *App) editPane(c *ui.Context) {
 					a.syncTitle()
 				}
 			}
-			blocks := a.core.Doc.Blocks
-			for i, b := range blocks {
-				if i > 0 {
-					ui.Box(c).Height(blockSpacing(blocks[i-1], b)).Shrink(0)
-				} else if a.path == "" || *a.title != "" {
-					ui.Box(c).Height(16).Shrink(0)
-				}
-				a.block(c, b, blocks, i)
-			}
+			a.renderBlocks(c, a.core.Doc.Blocks, paperWidth)
 			if a.typeMode {
 				_, h := c.Size()
 				ui.Spacer(c).Height(max(0, h/2-105))

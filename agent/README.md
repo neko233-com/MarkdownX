@@ -54,21 +54,21 @@ No dependencies beyond Python 3.10+.
 
 ```sh
 # Validate one book or every .mdxb under a folder.
-python tools/agent/mdxb.py check examples
+go run ./cmd/mdxb check examples
 
 # Folder of Markdown -> one book.
-python tools/agent/mdxb.py pack books/physics \
+go run ./cmd/mdxb pack books/physics \
   --title "初中物理：力与运动" --title-en "Force and Motion" \
   --author "MarkdownX 物理组" -o physics.mdxb
 
 # Book -> editable folder (book.json, chapters, assets).
-python tools/agent/mdxb.py unpack physics.mdxb books/physics
+go run ./cmd/mdxb unpack physics.mdxb books/physics
 
 # Fuzzy path search; --content also reads inside the chapters.
-python tools/agent/mdxb.py search books/physics 速度 --content
+go run ./cmd/mdxb search books/physics 速度 --content
 
 # Merge annotation sidecars from two reviewers, newest edit wins.
-python tools/agent/mdxb.py merge-annotations merged.json \
+go run ./cmd/mdxb merge-annotations merged.json \
   alice.md.annotations.json bob.md.annotations.json
 ```
 
@@ -139,7 +139,7 @@ source to insert comment markers.
 1. Write or edit `NN-topic.md`; keep one H1 at the top if you want the title
    derived automatically.
 2. Run `pack` and `check`.
-3. Open the generated book in the web reader (`python -m http.server 8765`,
+3. Open the generated book in the web reader (`go run ./cmd/mdx-serve 8765`,
    then `/web/`) or in the desktop app.
 4. Read annotations, apply accepted edits to the Markdown source, and merge
    sidecars with `merge-annotations` when several reviewers worked offline.

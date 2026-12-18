@@ -1,7 +1,7 @@
 ﻿# 开发约定（给 AI 助手和人）
 
 MarkdownX 现在是一个 **Go + MyGo（github.com/egoist/mygo）** 的桌面应用，目标平台只有
-Windows x64 与 macOS arm64。Rust 实现已经完全移除。
+Windows x64 与 macOS arm64。
 
 ## 代码结构
 

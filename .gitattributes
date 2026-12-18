@@ -1,2 +1,34 @@
-*.pdf binary
+# Normalize text on commit; the worktree follows the platform where needed.
+* text=auto
+
+*.go text eol=lf
+*.ts text eol=lf
+*.js text eol=lf
+*.mjs text eol=lf
+*.json text eol=lf
+*.md text eol=lf
+*.yml text eol=lf
+*.yaml text eol=lf
 *.xml text eol=lf
+*.css text eol=lf
+*.html text eol=lf
+*.nsh text eol=lf
+*.sh text eol=lf
+*.ps1 text eol=crlf
+*.cmd text eol=crlf
+*.bat text eol=crlf
+
+# Media and documents stay byte-exact.
+*.pdf binary
+*.png binary
+*.jpg binary
+*.jpeg binary
+*.gif binary
+*.ico binary
+*.wav binary
+*.mp3 binary
+*.mp4 binary
+*.xlsx binary
+*.docx binary
+*.epub binary
+*.ofd binary

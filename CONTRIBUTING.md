@@ -55,12 +55,39 @@ go run ./cmd/markdownx-convert report.docx > report.md
 
 Supported: `.docx`, `.xlsx`, `.epub`, `.ofd`, `.pdf`, `.rtf`, `.html`, and plain Markdown.
 
+## Web frontend
+
+The browser reader and the collaboration page are TypeScript: sources live in
+`web/src` and `internal/server/web/src`, and `tsc` emits the committed JavaScript
+into `web/js` and `internal/server/web/js`.
+
+```sh
+npm ci
+npm run check:web   # type check only
+npm run build:web   # regenerate the committed output
+```
+
 ## Testing
 
 ```sh
 go vet ./...
 go test ./...
 ```
+
+Or through the Taskfile, which wraps the same checks:
+
+```sh
+task verify       # Go checks plus the web frontend, no window
+task check        # Go: fmt, vet, tests and both desktop builds
+task check:native # adds the native desktop acceptance on this machine
+task test         # Go tests only
+task web:test     # browser-reader tests on Node
+task fmt          # gofmt the tree and rebuild web/js
+```
+
+The repository is normalized by `.editorconfig` and `.gitattributes` (LF text,
+binary media) and the pre-commit hook in `scripts/hooks` runs `task check`-equivalent
+verification when enabled with `git config core.hooksPath scripts/hooks`.
 
 - `internal/doc` covers the document model, the Markdown reader and writer, hard-break
   round trips, tables, equations and list continuation merging.

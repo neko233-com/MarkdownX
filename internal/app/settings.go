@@ -36,13 +36,15 @@ type settings struct {
 	// Last is the document opened last, restored when no path is given.
 	Last string `json:"last,omitempty"`
 	// Recent is the 近期浏览 list, most recent first.
-	Recent           []string          `json:"recent,omitempty"`
-	HideSidebar      bool              `json:"hide_sidebar,omitempty"`
-	SidebarPage      sidebarPage       `json:"sidebar_page,omitempty"`
-	SidebarWidth     float32           `json:"sidebar_width,omitempty"`
-	FocusMode        bool              `json:"focus_mode,omitempty"`
-	Typewriter       bool              `json:"typewriter,omitempty"`
-	AutoSave         bool              `json:"auto_save,omitempty"`
+	Recent       []string    `json:"recent,omitempty"`
+	HideSidebar  bool        `json:"hide_sidebar,omitempty"`
+	SidebarPage  sidebarPage `json:"sidebar_page,omitempty"`
+	SidebarWidth float32     `json:"sidebar_width,omitempty"`
+	FocusMode    bool        `json:"focus_mode,omitempty"`
+	Typewriter   bool        `json:"typewriter,omitempty"`
+	// AutoSave is a pointer so an explicit "off" survives a reload while
+	// a fresh profile still defaults to on.
+	AutoSave         *bool             `json:"auto_save,omitempty"`
 	Diagrams         bool              `json:"diagrams,omitempty"`
 	PDF              *pdfPreferences   `json:"pdf,omitempty"`
 	LastExport       string            `json:"last_export,omitempty"`
@@ -95,6 +97,11 @@ func loadSettings() settings {
 	return s
 }
 
+// autoSave reports the effective value: on unless the user turned it off.
+func (s settings) autoSave() bool {
+	return s.AutoSave == nil || *s.AutoSave
+}
+
 // saveSettings writes the settings, ignoring a failure: they are a
 // convenience, never a reason to fail an edit.
 func saveSettings(s settings) {
@@ -135,7 +142,8 @@ func (a *App) persistWindow(openedFolder bool) {
 	s.SidebarPage = a.sidebarPage
 	s.FocusMode = a.focusMode
 	s.Typewriter = a.typeMode
-	s.AutoSave = a.autoSaveOn
+	autoSave := a.autoSaveOn
+	s.AutoSave = &autoSave
 	s.Diagrams = a.diagrams
 	saveSettings(s)
 }

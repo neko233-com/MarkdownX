@@ -113,7 +113,7 @@ func groupedCommands() []paletteEntry {
 					continue
 				}
 				seen[cmd.label] = true
-				list = append(list, paletteEntry{cmd: cmd, section:menu + " · " + section.title})
+				list = append(list, paletteEntry{cmd: cmd, section: menu + " · " + section.title})
 			}
 		}
 	}
@@ -122,7 +122,7 @@ func groupedCommands() []paletteEntry {
 			continue
 		}
 		seen[cmd.label] = true
-		list = append(list, paletteEntry{cmd: cmd, section:cmd.menu})
+		list = append(list, paletteEntry{cmd: cmd, section: cmd.menu})
 	}
 	return list
 }

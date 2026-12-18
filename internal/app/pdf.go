@@ -37,14 +37,20 @@ func (a *App) ExportPDF() { a.openPDFDialog(false) }
 
 func (a *App) printPreview() { a.openPDFDialog(true) }
 
+// defaultPDFPreferences is the export setup for a profile that never saved one.
+func defaultPDFPreferences() pdfPreferences {
+	defaults := pdf.Defaults()
+	return pdfPreferences{
+		Paper: defaults.Paper, Footer: defaults.Footer,
+		Margin: strconv.FormatFloat(defaults.MarginMM, 'f', -1, 64),
+	}
+}
+
 func (a *App) openPDFDialog(preview bool) {
 	if a.pdfJob != nil {
 		return
 	}
-	defaults := pdf.Defaults()
-	d := pdfDialog{open: true, preview: preview, settings: pdfPreferences{
-		Paper: defaults.Paper, Footer: defaults.Footer, Margin: strconv.FormatFloat(defaults.MarginMM, 'f', -1, 64),
-	}}
+	d := pdfDialog{open: true, preview: preview, settings: defaultPDFPreferences()}
 	if saved := loadSettings().PDF; saved != nil {
 		d.settings = *saved
 	}

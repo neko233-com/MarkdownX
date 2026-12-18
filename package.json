@@ -1,0 +1,13 @@
+{
+  "name": "markdownx",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "build:web": "tsc -p web/tsconfig.json && tsc -p internal/server/web/tsconfig.json",
+    "check:web": "tsc -p web/tsconfig.json --noEmit && tsc -p internal/server/web/tsconfig.json --noEmit",
+    "test:web": "node --test web/test/footnotes.test.mjs web/test/lists.test.mjs web/test/math.test.mjs web/test/reader.test.mjs web/test/theme.test.mjs web/test/widgets.test.mjs"
+  },
+  "devDependencies": {
+    "typescript": "^7.0.2"
+  }
+}

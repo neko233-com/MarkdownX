@@ -161,6 +161,8 @@ type App struct {
 	treeReveal                 string
 	treeCheckAt                time.Time
 	treeWatch                  *workspaceWatch
+	scanRevision               uint64
+	scanPending                bool
 	treeOrder                  workspaceOrder
 	treeFilter                 workspaceFilter
 	treeFilterEdit             workspaceFilterDialog
@@ -183,6 +185,9 @@ type App struct {
 	services                   ui.Services
 	zoom                       float32
 	prefsOpen                  bool
+	prefsTab                   int
+	prefsPDF                   pdfPreferences
+	prefsPDFLoaded             bool
 	pdfDialog                  pdfDialog
 	pdfJob                     chan pdfResult
 	tableSize                  tableSizeDialog
@@ -191,6 +196,8 @@ type App struct {
 	mathCache                  map[mathKey]mathImage
 	diagrams                   bool
 	diagramCache               map[diagramKey]diagramImage
+	blockMetrics               map[doc.BlockID]blockMetric
+	blockMetricsWidth          float32
 
 	// tmplDialog names a template when saving the document as one.
 	tmplOpen bool
@@ -211,7 +218,7 @@ func New(path string) *App {
 		typeMode:     s.Typewriter,
 		treeOrder:    s.TreeOrder,
 		treeFilter:   s.TreeFilter,
-		autoSaveOn:   s.AutoSave,
+		autoSaveOn:   s.autoSave(),
 		zoom:         1,
 		mathCache:    make(map[mathKey]mathImage),
 		diagrams:     s.Diagrams,
